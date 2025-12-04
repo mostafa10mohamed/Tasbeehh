@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>السبحة الإلكترونية</title>
+  <style>
+    :root{
+      --bg:#0f1724; /* dark */
+      --card:#06202b;
+      --accent:#0fb5a6; /* turquoise */
+      --gold:#d4af37;
+      --muted:#9aa7b0;
+      --glass: rgba(255,255,255,0.03);
+      font-family: 'Segoe UI', Tahoma, system-ui, -apple-system, 'Noto Kufi Arabic', 'Noto Sans Arabic', sans-serif;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;min-height:100vh;background:linear-gradient(180deg,var(--bg),#071426);color:#e6f6f3;display:flex;align-items:center;justify-content:center;padding:24px;
+    }
+    .wrap{width:100%;max-width:920px;background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));border-radius:16px;padding:24px;box-shadow:0 10px 30px rgba(2,6,23,0.7);border:1px solid rgba(255,255,255,0.03)}
+    header{display:flex;gap:16px;align-items:center;justify-content:space-between}
+    h1{margin:0;font-size:22px;display:flex;align-items:center;gap:12px}
+    .subtitle{color:var(--muted);font-size:13px}
+
+    .controls{display:flex;gap:12px;margin-top:18px;flex-wrap:wrap}
+    .phrase-btn{background:var(--card);border:1px solid rgba(255,255,255,0.03);padding:10px 14px;border-radius:12px;cursor:pointer;min-width:150px;text-align:center}
+    .phrase-btn.active{background:linear-gradient(90deg, rgba(15,181,166,0.12), rgba(212,175,55,0.06));border:1px solid rgba(15,181,166,0.25)}
+    .phrase-text{font-weight:700;font-size:16px}
+    .small-muted{font-size:12px;color:var(--muted)}
+
+    .main{display:flex;gap:24px;margin-top:22px;align-items:center}
+    .left{flex:1;display:flex;flex-direction:column;gap:16px;align-items:center}
+    .bead{width:220px;height:220px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 30% 30%, rgba(255,255,255,0.06), rgba(255,255,255,0.01)), linear-gradient(180deg,var(--accent), #04615a);box-shadow:0 8px 30px rgba(15,181,166,0.12);cursor:pointer;user-select:none}
+    .count{font-size:48px;font-weight:800;letter-spacing:2px}
+    .bead:active{transform:scale(0.98)}
+
+    .right{width:320px;background:var(--glass);padding:14px;border-radius:12px;border:1px solid rgba(255,255,255,0.03)}
+    .row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px dashed rgba(255,255,255,0.03)}
+    .row:last-child{border-bottom:0}
+    .label{font-weight:700}
+    .value{font-size:18px}
+
+    .actions{display:flex;gap:8px;margin-top:12px}
+    .btn{padding:8px 12px;border-radius:10px;background:transparent;border:1px solid rgba(255,255,255,0.06);cursor:pointer}
+    .btn.primary{background:linear-gradient(90deg,var(--accent),#04756b);border:0;color:#041617}
+
+    footer{display:flex;justify-content:space-between;align-items:center;margin-top:16px;color:var(--muted);font-size:13px}
+
+    /* responsive */
+    @media (max-width:760px){
+      .main{flex-direction:column}
+      .right{width:100%}
+      .bead{width:180px;height:180px}
+      .count{font-size:40px}
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap" role="application">
+    <header>
+      <div>
+        <h1>السبحة الإلكترونية</h1>
+      </div>
+      <div class="small-muted">اللهم ارحمه واغفر له، واجعل قبره روضة من رياض الجنة،
+اللهم اجعل النور في قبره، والفرح في روحه، والطمأنينة في مثواه.
+اللهم اجعل عمله شفيعًا له، وذنوبه مغفورًا لها، وخطواته إلى الجنة ممهدة.
+اللهم اجمعنا به في مستقر رحمتك حيث لا فراق ولا وجع.</div>
+    </header>
+
+    <div class="controls" role="tablist" aria-label="اختيار الذكر">
+      <button class="phrase-btn active" data-key="alhamdulillah" aria-pressed="true">
+        <div class="phrase-text">الحمد لله</div>
+        <div class="small-muted">عدد مرات الذكر المحفوظ: <span data-saved="alhamdulillah">0</span></div>
+      </button>
+
+      <button class="phrase-btn" data-key="subhanallah" aria-pressed="false">
+        <div class="phrase-text">سبحان الله</div>
+        <div class="small-muted">عدد مرات الذكر المحفوظ: <span data-saved="subhanallah">0</span></div>
+      </button>
+
+      <button class="phrase-btn" data-key="allahuakbar" aria-pressed="false">
+        <div class="phrase-text">الله أكبر</div>
+        <div class="small-muted">عدد مرات الذكر المحفوظ: <span data-saved="allahuakbar">0</span></div>
+      </button>
+    </div>
+
+    <div class="main">
+      <div class="left">
+        <div class="bead" id="bead" role="button" tabindex="0" aria-label="اضغط لزيادة العَد">
+          <div class="count" id="count">0</div>
+        </div>
+
+        <div class="actions" aria-hidden="false">
+          <button class="btn" id="undo">تراجع</button>
+          <button class="btn" id="reset">إعادة ضبط</button>
+          <button class="btn primary" id="save">حفظ الآن</button>
+        </div>
+      </div>
+
+      <aside class="right">
+        <div class="row"><div class="label">الذكر الحالي</div><div class="value" id="currentPhrase">الحمد لله</div></div>
+        <div class="row"><div class="label">العداد الحالي</div><div class="value" id="currentCount">0</div></div>
+        <div class="row"><div class="label">الإجمالي لكل الأذكار</div><div class="value" id="totalCount">0</div></div>
+        <div class="row"><div class="label">آخر حفظ</div><div class="value" id="lastSaved">—</div></div>
+      </aside>
+    </div>
+
+    <footer>
+     اللهم اجعل كل حرف يُتلى، وكل ذكرٍ يُقال، وكل حسنة تُكتب نورًا يجري في ميزان حسنات فقيدنا مصطفى يسري، اللهم اجزه عنّا خير الجزاء، واغفر له ما تقدّم من ذنبه وما تأخّر، واجعل قبره روضةً من رياض الجنة، وأبدله دارًا خيرًا من داره، وألحقه بالصالحين برحمتك يا أرحم الراحمين
+    </footer>
+  </div>
+
+  <script>
+    // keys for localStorage
+    const KEYS = { alhamdulillah: 'tasbeeh_alhamdulillah', subhanallah: 'tasbeeh_subhanallah', allahuakbar: 'tasbeeh_allahuakbar' };
+
+    // state
+    let state = { current: 'alhamdulillah', counts: {alhamdulillah:0, subhanallah:0, allahuakbar:0}, stack: [] };
+
+    // elements
+    const phraseBtns = Array.from(document.querySelectorAll('.phrase-btn'));
+    const bead = document.getElementById('bead');
+    const countEl = document.getElementById('count');
+    const currentPhraseEl = document.getElementById('currentPhrase');
+    const currentCountEl = document.getElementById('currentCount');
+    const totalCountEl = document.getElementById('totalCount');
+    const lastSavedEl = document.getElementById('lastSaved');
+    const savedSpans = document.querySelectorAll('[data-saved]');
+    const undoBtn = document.getElementById('undo');
+    const resetBtn = document.getElementById('reset');
+    const saveBtn = document.getElementById('save');
+
+    // load from localStorage
+    function load(){
+      for(const k in KEYS){
+        const raw = localStorage.getItem(KEYS[k]);
+        state.counts[k] = raw ? Number(raw) : 0;
+      }
+      updateUI();
+      const last = localStorage.getItem('tasbeeh_last_saved');
+      lastSavedEl.textContent = last ? new Date(Number(last)).toLocaleString('ar-EG') : '—';
+    }
+
+    // save current phrase count to storage
+    function save(){
+      localStorage.setItem(KEYS[state.current], String(state.counts[state.current]));
+      localStorage.setItem('tasbeeh_last_saved', String(Date.now()));
+      lastSavedEl.textContent = new Date().toLocaleString('ar-EG');
+      // update saved badges
+      updateSavedBadges();
+    }
+
+    function updateSavedBadges(){
+      savedSpans.forEach(span=>{
+        const key = span.getAttribute('data-saved');
+        span.textContent = state.counts[key];
+      });
+    }
+
+    function updateUI(){
+      countEl.textContent = state.counts[state.current];
+      currentCountEl.textContent = state.counts[state.current];
+      currentPhraseEl.textContent = buttonLabel(state.current);
+      totalCountEl.textContent = Object.values(state.counts).reduce((a,b)=>a+b,0);
+      updateSavedBadges();
+    }
+
+    function buttonLabel(key){
+      if(key==='alhamdulillah') return 'الحمد لله';
+      if(key==='subhanallah') return 'سبحان الله';
+      return 'الله أكبر';
+    }
+
+    // switch phrase
+    phraseBtns.forEach(btn=>{
+      btn.addEventListener('click', ()=>{
+        phraseBtns.forEach(b=>{b.classList.remove('active');b.setAttribute('aria-pressed','false');});
+        btn.classList.add('active');btn.setAttribute('aria-pressed','true');
+        state.current = btn.getAttribute('data-key');
+        updateUI();
+      });
+    });
+
+    // increment
+    function increment(){
+      state.counts[state.current] += 1;
+      state.stack.push({key:state.current});
+      updateUI();
+      // subtle feedback animation
+      bead.animate([{transform:'scale(1)'},{transform:'scale(0.95)'},{transform:'scale(1)'}],{duration:200});
+      // auto-save every 10 increments for the current phrase
+      if(state.counts[state.current] % 10 === 0) save();
+    }
+
+    bead.addEventListener('click', increment);
+    bead.addEventListener('keydown', (e)=>{ if(e.code==='Space' || e.key===' ') { e.preventDefault(); increment(); } });
+
+    // undo
+    undoBtn.addEventListener('click', ()=>{
+      const last = state.stack.pop();
+      if(!last) return;
+      state.counts[last.key] = Math.max(0, state.counts[last.key]-1);
+      updateUI();
+    });
+
+    // reset current
+    resetBtn.addEventListener('click', ()=>{
+      if(confirm('هل أنت متأكد أنك تريد إعادة ضبط العداد الحالي؟')){
+        state.counts[state.current]=0;
+        updateUI();
+        save();
+      }
+    });
+
+    saveBtn.addEventListener('click', ()=>{ save(); alert('تم الحفظ'); });
+
+    // keyboard: space to increment, r to reset, u to undo
+    document.addEventListener('keydown', (e)=>{
+      if(e.target && (e.target.tagName==='INPUT' || e.target.tagName==='TEXTAREA')) return;
+      if(e.code==='Space' || e.key===' '){ e.preventDefault(); increment(); }
+      if(e.key.toLowerCase()==='r'){ if(confirm('إعادة ضبط العداد الحالي؟')){ state.counts[state.current]=0; save(); updateUI(); } }
+      if(e.key.toLowerCase()==='u'){ const last=state.stack.pop(); if(last){ state.counts[last.key]=Math.max(0,state.counts[last.key]-1); updateUI(); } }
+    });
+
+   // long-press support for mobile (زيادة متكررة)
+let holdInterval=null; 
+let holdTimeout=null;
+bead.addEventListener('touchstart', (e)=>{
+  e.preventDefault(); 
+  holdTimeout = setTimeout(()=>{
+    holdInterval = setInterval(increment, 200);
+  }, 500);
+});
+['touchend','touchcancel','touchmove','mouseup','mouseleave'].forEach(ev=>{
+  bead.addEventListener(ev, ()=>{
+    clearTimeout(holdTimeout); 
+    if(holdInterval){ clearInterval(holdInterval); holdInterval=null; }
+  });
+});
+
+
+    // load on start
+    load();
+
+    // autosave before unload
+    window.addEventListener('beforeunload', ()=>{ save(); });
+  </script>
+</body>
+</html>
